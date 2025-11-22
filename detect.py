@@ -7,6 +7,15 @@ from detect.beacon import detect_beacon
 from detect.dns_tunnel import detect_dns_tunnel
 from detect.tls_anomaly import detect_tls_anomaly
 import pandas as pd
+import joblib
+model = joblib.load("ml/model.joblib")
+
+def ml_predict(flow_row):
+    features = flow_row.drop(labels=["src_ip", "dst_ip"])
+    pred = model.predict([features])[0]
+    prob = model.predict_proba([features])[0].max()
+    return pred, prob
+
 
 def analyze_csv(csv_path):
     df = pd.read_csv(csv_path, on_bad_lines='skip', engine='python')
